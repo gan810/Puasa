@@ -1,0 +1,10 @@
+{
+  "name": "SehatSunnah - Diet & Puasa",
+  "short_name": "SehatSunnah",
+  "description": "Aplikasi gratis pendamping diet, puasa Senin-Kamis, kalender Islam/Hijriah, olahraga ringan, dan hidrasi.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f4f7f5",
+  "theme_color": "#059669",
+  "lang": "id"
+}

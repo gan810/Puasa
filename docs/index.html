@@ -1,0 +1,1000 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#059669" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="SehatSunnah" />
+  <title>SehatSunnah - Diet, Puasa &amp; Kalender Islam</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+          colors: {
+            sage: {
+              50: '#f4f7f5', 100: '#e3ebe6', 200: '#c6d8cd', 300: '#9ebba9',
+              400: '#729881', 500: '#507a62', 600: '#3d614d', 700: '#324e3f',
+              800: '#293f34', 900: '#22352c'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body { background-color: #f4f7f5; color: #22352c; -webkit-tap-highlight-color: transparent; }
+    .card-soft { background: #fff; border: 1px solid #e3ebe6; box-shadow: 0 4px 20px rgba(34,53,44,0.04); }
+    .fasting-badge { background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); }
+    .normal-badge { background: linear-gradient(135deg, #10b981 0%, #059669 100%); }
+    .tab-active { background-color: #059669; color: #fff; box-shadow: 0 4px 12px rgba(5,150,105,0.25); }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    .animate-fade { animation: fadeIn 0.2s ease-out forwards; }
+  </style>
+</head>
+<body class="font-sans antialiased min-h-screen flex flex-col">
+  <div id="toast-container" class="fixed top-4 right-4 left-4 sm:left-auto z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Header -->
+  <header class="bg-white/95 backdrop-blur-md border-b border-sage-200 sticky top-0 z-30">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-600 to-sage-700 flex items-center justify-center text-white shadow-md shrink-0">
+          <span class="text-lg">🌙</span>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-lg font-extrabold text-sage-900 leading-tight truncate">SehatSunnah</h1>
+          <p class="text-[11px] text-sage-600 font-medium truncate" id="header-date-text">Memuat tanggal...</p>
+        </div>
+      </div>
+      <button id="toggle-mode-btn" onclick="toggleDayMode()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold transition-all border shrink-0">
+        <span id="mode-indicator-dot" class="w-2 h-2 rounded-full"></span>
+        <span id="mode-badge-label">Mode</span>
+      </button>
+    </div>
+    <!-- Desktop Nav -->
+    <div class="hidden sm:block max-w-5xl mx-auto px-4 pb-2.5">
+      <nav class="flex gap-1.5 bg-sage-100/80 p-1 rounded-xl w-fit">
+        <button onclick="switchTab('beranda')" data-tab="beranda" class="nav-btn px-4 py-2 rounded-lg text-sm font-semibold">Beranda</button>
+        <button onclick="switchTab('makanan')" data-tab="makanan" class="nav-btn px-4 py-2 rounded-lg text-sm font-semibold">Makanan</button>
+        <button onclick="switchTab('scan')" data-tab="scan" class="nav-btn px-4 py-2 rounded-lg text-sm font-semibold">Scan</button>
+        <button onclick="switchTab('olahraga')" data-tab="olahraga" class="nav-btn px-4 py-2 rounded-lg text-sm font-semibold">Olahraga</button>
+        <button onclick="switchTab('jadwal')" data-tab="jadwal" class="nav-btn px-4 py-2 rounded-lg text-sm font-semibold">Jadwal &amp; Kalender Islam</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-5 pb-24 sm:pb-10">
+    <!-- TAB 1: BERANDA -->
+    <section id="tab-beranda" class="tab-content space-y-5 animate-fade">
+      <div id="status-banner" class="rounded-2xl p-5 text-white shadow-lg relative overflow-hidden">
+        <div class="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <div class="flex flex-wrap items-center gap-1.5 mb-2">
+              <span id="banner-day-badge" class="px-2.5 py-0.5 rounded-full bg-white/20 text-xs font-semibold">Hari Ini</span>
+              <span id="banner-hijri-badge" class="px-2.5 py-0.5 rounded-full bg-white/20 text-xs font-semibold">-</span>
+              <span id="banner-sim-badge" class="hidden px-2 py-0.5 rounded-full bg-black/25 text-[10px] font-semibold">Simulasi</span>
+            </div>
+            <h2 id="banner-title" class="text-2xl font-extrabold tracking-tight">Mode Puasa</h2>
+            <p id="banner-subtitle" class="text-sm text-white/90 mt-1">-</p>
+          </div>
+          <div class="bg-black/20 backdrop-blur-sm rounded-xl px-4 py-3 border border-white/15 shrink-0 min-w-[200px]">
+            <div id="countdown-label" class="text-[11px] uppercase tracking-wider text-white/85 font-semibold">Menuju Berbuka</div>
+            <div id="countdown-timer" class="text-2xl font-extrabold tabular-nums mt-0.5">00:00:00</div>
+            <div id="schedule-times-summary" class="text-[11px] text-white/85 mt-0.5">-</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="card-soft rounded-2xl p-5 md:col-span-2 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="font-bold text-sage-900">Ringkasan Kalori Harian</h3>
+              <button onclick="switchTab('jadwal', 1)" class="text-xs font-semibold text-emerald-700 hover:underline">Ubah Target</button>
+            </div>
+            <div class="flex items-end justify-between gap-2 mb-3">
+              <div>
+                <span id="total-calories-consumed" class="text-4xl font-extrabold text-sage-900 tabular-nums">0</span>
+                <span class="text-sm text-sage-600 font-medium ml-1">/ <span id="target-calories-display">1800</span> kkal</span>
+              </div>
+              <div class="text-right">
+                <div class="text-xs text-sage-500">Sisa Kalori</div>
+                <div id="remaining-calories" class="text-lg font-bold text-emerald-600 tabular-nums">1800 kkal</div>
+              </div>
+            </div>
+            <div class="w-full h-4 bg-sage-100 rounded-full overflow-hidden p-0.5">
+              <div id="calorie-progress-bar" class="h-full bg-gradient-to-r from-emerald-500 to-teal-500 rounded-full transition-all duration-300" style="width:0%"></div>
+            </div>
+            <div class="grid grid-cols-3 gap-2 mt-3">
+              <div class="bg-sage-50 rounded-xl p-2.5 border border-sage-100 text-center">
+                <div class="text-[10px] font-semibold text-sage-500 uppercase">Masuk</div>
+                <div id="summary-cal-in" class="text-sm font-bold text-sage-900 tabular-nums">0 kkal</div>
+              </div>
+              <div class="bg-amber-50 rounded-xl p-2.5 border border-amber-100 text-center">
+                <div class="text-[10px] font-semibold text-amber-700 uppercase">Terbakar</div>
+                <div id="summary-cal-burned" class="text-sm font-bold text-amber-600 tabular-nums">0 kkal</div>
+              </div>
+              <div class="bg-emerald-50 rounded-xl p-2.5 border border-emerald-100 text-center">
+                <div class="text-[10px] font-semibold text-emerald-700 uppercase">Bersih (Net)</div>
+                <div id="summary-cal-net" class="text-sm font-bold text-emerald-700 tabular-nums">0 kkal</div>
+              </div>
+            </div>
+          </div>
+          <div class="flex items-center justify-between mt-3 pt-3 border-t border-sage-100 text-xs text-sage-600">
+            <span id="calorie-status-msg">Belum ada catatan makan hari ini.</span>
+            <span id="calorie-percent-text" class="font-bold text-sage-800">0%</span>
+          </div>
+        </div>
+
+        <div class="card-soft rounded-2xl p-5 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <h3 class="font-bold text-sage-900">💧 Hidrasi Air Putih</h3>
+              <span class="text-xs font-bold text-sky-600 bg-sky-50 px-2 py-0.5 rounded-full"><span id="water-count-text">0</span>/8 Gelas</span>
+            </div>
+            <p id="water-tip-text" class="text-[11px] text-sage-500 mb-3"></p>
+            <div id="water-glasses-grid" class="grid grid-cols-4 gap-2 my-2"></div>
+          </div>
+          <div class="flex items-center justify-between mt-2 pt-2 border-t border-sage-100">
+            <span id="water-ml-text" class="text-[11px] text-sage-500">0 ml / 2000 ml</span>
+            <button onclick="resetWater()" class="text-[11px] font-semibold text-sage-500 hover:text-rose-600">Reset</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between gap-2 flex-wrap">
+        <h3 class="text-lg font-bold text-sage-900">Catatan Makan Hari Ini</h3>
+        <div class="flex gap-2">
+          <button onclick="switchTab('scan')" class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs sm:text-sm font-semibold">Scan Foto</button>
+          <button onclick="switchTab('makanan')" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold">+ Tambah Makanan</button>
+        </div>
+      </div>
+      <div id="meal-logs-container" class="space-y-3"></div>
+
+      <div class="flex items-center justify-between pt-2">
+        <h3 class="text-lg font-bold text-sage-900">Ringkasan Olahraga Hari Ini</h3>
+        <button onclick="switchTab('olahraga')" class="text-xs font-semibold text-emerald-700 hover:underline">Kelola Olahraga →</button>
+      </div>
+      <div id="dashboard-exercise-summary" class="card-soft rounded-2xl p-4"></div>
+
+      <!-- Upcoming Islamic Calendar Preview -->
+      <div class="card-soft rounded-2xl p-5 space-y-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <h3 class="font-bold text-sage-900">Kalender Islam Terdekat</h3>
+            <p id="dashboard-hijri-sub" class="text-xs text-emerald-700 font-medium">-</p>
+          </div>
+          <button onclick="switchTab('jadwal', 0)" class="text-xs font-semibold text-emerald-700 hover:underline">Lihat Kalender →</button>
+        </div>
+        <div id="dashboard-upcoming-events" class="space-y-2"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: MAKANAN -->
+    <section id="tab-makanan" class="tab-content hidden space-y-4 animate-fade">
+      <div class="card-soft rounded-2xl p-4 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h2 class="text-lg font-bold text-sage-900">Daftar Makanan Indonesia</h2>
+            <p class="text-xs text-sage-500">42+ menu populer lengkap dengan makronutrisi</p>
+          </div>
+          <button onclick="openModal('custom-food-modal')" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold">+ Kustom</button>
+        </div>
+        <input id="food-search-input" type="text" oninput="renderFoodDatabase()" placeholder="Cari makanan (contoh: nasi merah, ayam, kurma)..." class="w-full px-3.5 py-2.5 rounded-xl border border-sage-200 bg-sage-50/70 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        <div class="flex items-center gap-2">
+          <label for="quick-slot-select" class="text-xs font-semibold text-sage-600 whitespace-nowrap">Masukkan ke:</label>
+          <select id="quick-slot-select" class="px-3 py-2 rounded-xl border border-sage-200 bg-white text-sm font-medium"></select>
+        </div>
+      </div>
+      <div id="category-pills" class="flex gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+      <div id="food-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+    </section>
+
+    <!-- TAB 3: SCAN (SAMPEL LOKAL) -->
+    <section id="tab-scan" class="tab-content hidden space-y-4 animate-fade">
+      <div class="rounded-2xl p-5 text-white shadow-lg bg-gradient-to-br from-emerald-600 via-teal-600 to-sage-700">
+        <span class="inline-block text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-white/20 mb-2">Estimasi Gizi Makanan</span>
+        <h2 class="text-xl font-extrabold">Scan &amp; Analisis Gizi Makanan</h2>
+        <p class="text-xs sm:text-sm text-white/90 mt-1">Foto atau pilih gambar makanan untuk mencoba estimasi kalori, makronutrisi, dan saran diet.</p>
+      </div>
+      <div class="rounded-2xl bg-amber-50 border border-amber-200 p-4 text-xs text-amber-900">
+        <strong>Mode Sampel Lokal (100% Gratis):</strong> Versi web statis ini tidak memakai API berbayar, sehingga hasil analisis foto menampilkan contoh estimasi nutrisi lokal berlabel <strong>[Sampel]</strong>.
+      </div>
+      <div class="card-soft rounded-2xl p-5 space-y-4 text-center">
+        <div id="scan-preview-wrap" class="hidden space-y-3">
+          <img id="scan-preview-img" src="" alt="Preview makanan" class="w-full max-h-72 object-contain rounded-xl bg-sage-100 mx-auto" />
+          <div class="flex justify-center gap-2">
+            <button onclick="analyzeSampleScan()" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold">Analisis Gizi (Sampel)</button>
+            <button onclick="resetScan()" class="px-4 py-2.5 rounded-xl border border-sage-200 text-sage-700 text-sm font-semibold">Ganti Foto</button>
+          </div>
+        </div>
+        <div id="scan-picker-wrap" class="border-2 border-dashed border-sage-200 rounded-2xl p-8 bg-sage-50/70 space-y-4">
+          <div class="text-4xl">📷</div>
+          <div>
+            <h3 class="font-bold text-sage-900">Foto atau Unggah Makananmu</h3>
+            <p class="text-xs text-sage-500 mt-1">Bekerja langsung di browser HP &amp; laptop tanpa perlu install aplikasi.</p>
+          </div>
+          <div class="flex flex-wrap justify-center gap-2.5">
+            <label class="px-4 py-2.5 rounded-xl bg-emerald-600 text-white text-sm font-semibold cursor-pointer">
+              Ambil Foto
+              <input type="file" accept="image/*" capture="environment" onchange="handleScanFile(event)" class="hidden" />
+            </label>
+            <label class="px-4 py-2.5 rounded-xl border border-sage-200 bg-white text-sage-800 text-sm font-semibold cursor-pointer">
+              Pilih dari Galeri
+              <input type="file" accept="image/*" onchange="handleScanFile(event)" class="hidden" />
+            </label>
+          </div>
+        </div>
+      </div>
+      <div id="scan-result-card" class="hidden card-soft rounded-2xl p-5 space-y-3 border-emerald-200"></div>
+      <div class="card-soft rounded-2xl p-5 space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="font-bold text-sage-900">Riwayat Scan</h3>
+          <button id="clear-scan-btn" onclick="clearScanHistory()" class="hidden text-xs font-semibold text-rose-600 hover:underline">Hapus Riwayat</button>
+        </div>
+        <div id="scan-history-list" class="space-y-2"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: OLAHRAGA -->
+    <section id="tab-olahraga" class="tab-content hidden space-y-4 animate-fade">
+      <div id="exercise-banner" class="rounded-2xl p-5 text-white shadow-lg">
+        <span id="exercise-mode-pill" class="inline-block text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-white/20 mb-2">Adaptif</span>
+        <h2 id="exercise-banner-title" class="text-xl font-extrabold">Jadwal Olahraga Ringan</h2>
+        <p id="exercise-banner-desc" class="text-sm text-white/90 mt-1">-</p>
+        <div class="mt-3 bg-black/20 rounded-xl px-4 py-2.5 flex items-center justify-between border border-white/15">
+          <span id="exercise-completed-count" class="text-xs text-white/90">0 aktivitas selesai</span>
+          <span class="text-xl font-extrabold tabular-nums"><span id="exercise-total-burned">0</span> kkal</span>
+        </div>
+      </div>
+      <div class="card-soft rounded-2xl p-4 flex items-start gap-3">
+        <span class="text-xl">💡</span>
+        <div>
+          <h3 id="exercise-tips-title" class="text-sm font-bold text-sage-900">Tips Aman</h3>
+          <p id="exercise-tips-body" class="text-xs text-sage-600 mt-0.5"></p>
+        </div>
+      </div>
+      <div class="flex items-center justify-between">
+        <h3 id="exercise-list-heading" class="text-lg font-bold text-sage-900">Aktivitas Hari Ini</h3>
+        <button onclick="openModal('custom-exercise-modal')" class="px-3.5 py-2 rounded-xl bg-emerald-600 text-white text-xs sm:text-sm font-semibold">+ Kustom</button>
+      </div>
+      <div id="exercise-list-container" class="space-y-3"></div>
+    </section>
+
+    <!-- TAB 5: JADWAL & KALENDER ISLAM -->
+    <section id="tab-jadwal" class="tab-content hidden space-y-5 animate-fade">
+      <div class="bg-sage-100 p-1 rounded-xl flex gap-1">
+        <button id="subtab-calendar" onclick="setJadwalSubTab(0)" class="flex-1 py-2.5 rounded-lg text-sm font-bold bg-white text-emerald-700 shadow-sm">🌙 Kalender Islam</button>
+        <button id="subtab-settings" onclick="setJadwalSubTab(1)" class="flex-1 py-2.5 rounded-lg text-sm font-semibold text-sage-600">⚙️ Target &amp; Pengaturan</button>
+      </div>
+
+      <div id="jadwal-calendar-panel" class="space-y-5">
+        <!-- Monthly Hijri/Gregorian Calendar -->
+        <div class="card-soft rounded-2xl p-4 sm:p-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <button onclick="shiftCalMonth(-1)" class="w-10 h-10 rounded-xl hover:bg-sage-100 font-bold text-sage-700">‹</button>
+            <div class="text-center">
+              <div id="cal-greg-label" class="font-bold text-sage-900">-</div>
+              <div id="cal-hijri-label" class="text-xs font-semibold text-emerald-700">-</div>
+            </div>
+            <button onclick="shiftCalMonth(1)" class="w-10 h-10 rounded-xl hover:bg-sage-100 font-bold text-sage-700">›</button>
+          </div>
+          <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+            <button onclick="jumpCalToday()" class="px-3 py-1.5 rounded-full bg-sage-50 border border-sage-200 text-xs font-semibold text-sage-700 whitespace-nowrap">Hari Ini</button>
+            <button onclick="jumpCal(2027, 2, 8)" class="px-3 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-xs font-semibold text-emerald-800 whitespace-nowrap">🌙 Ramadhan 1448 H</button>
+            <button onclick="jumpCal(2027, 3, 10)" class="px-3 py-1.5 rounded-full bg-amber-50 border border-amber-200 text-xs font-semibold text-amber-900 whitespace-nowrap">🎉 Idul Fitri 1448 H</button>
+            <button onclick="jumpCal(2027, 5, 17)" class="px-3 py-1.5 rounded-full bg-amber-50 border border-amber-200 text-xs font-semibold text-amber-900 whitespace-nowrap">🕋 Idul Adha 1448 H</button>
+          </div>
+          <div class="grid grid-cols-7 gap-1 text-center text-[11px] font-bold text-sage-500">
+            <div class="text-emerald-700">Sen</div><div>Sel</div><div>Rab</div><div class="text-emerald-700">Kam</div><div>Jum</div><div>Sab</div><div>Min</div>
+          </div>
+          <div id="cal-grid" class="grid grid-cols-7 gap-1"></div>
+          <div class="flex flex-wrap gap-3 text-[11px] text-sage-600 pt-1">
+            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-emerald-600"></span>Ramadhan</span>
+            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>Hari Raya/Besar</span>
+            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-sky-500"></span>Puasa Sunnah</span>
+            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>Haram Puasa</span>
+          </div>
+          <div id="cal-selected-detail" class="bg-sage-50 border border-sage-200 rounded-xl p-3 space-y-2"></div>
+          <p class="text-[11px] text-sage-400">Catatan: Tanggal Hijriah bersifat estimasi astronomis (hisab) dan dapat berbeda 1 hari mengikuti rukyatul hilal Kemenag RI.</p>
+        </div>
+
+        <!-- Weekly Fasting Progress -->
+        <div class="card-soft rounded-2xl p-5">
+          <div class="flex items-center justify-between mb-3">
+            <div>
+              <h3 class="font-bold text-sage-900">Kalender Mingguan Puasa</h3>
+              <p class="text-xs text-sage-500">Centang progres puasa Senin–Kamis &amp; harianmu</p>
+            </div>
+            <span id="weekly-progress-badge" class="px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-bold">0/7 Selesai</span>
+          </div>
+          <div id="weekly-calendar-grid" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2.5"></div>
+        </div>
+
+        <!-- Upcoming Agenda -->
+        <div class="card-soft rounded-2xl p-5 space-y-3">
+          <div>
+            <h3 class="font-bold text-sage-900">Agenda Ramadhan &amp; Hari Besar Islam</h3>
+            <p class="text-xs text-sage-500">Hitung mundur estimasi hari perayaan dan puasa sunnah setahun ke depan.</p>
+          </div>
+          <div id="agenda-filters" class="flex gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+          <div id="agenda-list" class="space-y-2.5"></div>
+        </div>
+      </div>
+
+      <div id="jadwal-settings-panel" class="hidden space-y-4">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="card-soft rounded-2xl p-5 space-y-3">
+            <h3 class="font-bold text-sage-900">Target Kalori Harian</h3>
+            <div class="flex gap-2">
+              <input id="setting-calorie-target" type="number" min="800" max="6000" step="50" class="w-full px-3.5 py-2.5 rounded-xl border border-sage-200 text-sm font-bold" />
+              <button onclick="saveCalorieTarget()" class="px-4 py-2.5 rounded-xl bg-emerald-600 text-white text-sm font-semibold shrink-0">Simpan</button>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="setCalPreset(1200)" class="px-3 py-1.5 rounded-lg bg-sage-100 text-xs font-semibold text-sage-700">Defisit 1200</button>
+              <button onclick="setCalPreset(1500)" class="px-3 py-1.5 rounded-lg bg-sage-100 text-xs font-semibold text-sage-700">Defisit 1500</button>
+              <button onclick="setCalPreset(1800)" class="px-3 py-1.5 rounded-lg bg-sage-100 text-xs font-semibold text-sage-700">Standar 1800</button>
+              <button onclick="setCalPreset(2000)" class="px-3 py-1.5 rounded-lg bg-sage-100 text-xs font-semibold text-sage-700">Maint 2000</button>
+            </div>
+          </div>
+
+          <div class="card-soft rounded-2xl p-5 space-y-3">
+            <h3 class="font-bold text-sage-900">Jadwal Sahur &amp; Berbuka</h3>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="text-xs font-semibold text-sage-600 block mb-1">Waktu Sahur</label>
+                <input id="setting-sahur-time" type="time" class="w-full px-3 py-2.5 rounded-xl border border-sage-200 text-sm font-semibold" />
+              </div>
+              <div>
+                <label class="text-xs font-semibold text-sage-600 block mb-1">Waktu Berbuka</label>
+                <input id="setting-buka-time" type="time" class="w-full px-3 py-2.5 rounded-xl border border-sage-200 text-sm font-semibold" />
+              </div>
+            </div>
+            <button onclick="saveScheduleTimes()" class="w-full py-2.5 rounded-xl bg-amber-500 text-white text-sm font-semibold">Simpan Jadwal Waktu</button>
+          </div>
+        </div>
+
+        <div class="card-soft rounded-2xl p-5 flex items-center justify-between gap-3 border-rose-200">
+          <div>
+            <h3 class="font-bold text-sage-900">Kelola Data Lokal</h3>
+            <p class="text-xs text-sage-500">Semua data tersimpan otomatis di browser Anda (100% gratis, offline-ready).</p>
+          </div>
+          <button onclick="openModal('confirm-modal')" class="px-3.5 py-2 rounded-xl border border-rose-200 bg-rose-50 text-rose-700 text-xs font-semibold shrink-0">Hapus Hari Ini</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Mobile Bottom Nav -->
+  <nav class="sm:hidden fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur-md border-t border-sage-200 px-1 py-2 z-30 flex justify-around">
+    <button onclick="switchTab('beranda')" data-tab="beranda" class="mobile-nav-btn flex flex-col items-center px-3 py-1 rounded-xl text-[11px] font-semibold"><span>🏠</span>Beranda</button>
+    <button onclick="switchTab('makanan')" data-tab="makanan" class="mobile-nav-btn flex flex-col items-center px-3 py-1 rounded-xl text-[11px] font-semibold"><span>🍽️</span>Makanan</button>
+    <button onclick="switchTab('scan')" data-tab="scan" class="mobile-nav-btn flex flex-col items-center px-3 py-1 rounded-xl text-[11px] font-semibold"><span>📷</span>Scan</button>
+    <button onclick="switchTab('olahraga')" data-tab="olahraga" class="mobile-nav-btn flex flex-col items-center px-3 py-1 rounded-xl text-[11px] font-semibold"><span>🏃</span>Olahraga</button>
+    <button onclick="switchTab('jadwal')" data-tab="jadwal" class="mobile-nav-btn flex flex-col items-center px-3 py-1 rounded-xl text-[11px] font-semibold"><span>🌙</span>Jadwal</button>
+  </nav>
+
+  <!-- Custom Food Modal -->
+  <div id="custom-food-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/40 backdrop-blur-sm">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-5 space-y-3">
+      <h3 class="text-lg font-bold text-sage-900">Tambah Makanan Kustom</h3>
+      <form onsubmit="submitCustomFood(event)" class="space-y-3">
+        <input id="cf-name" required placeholder="Nama Makanan" class="w-full px-3.5 py-2.5 rounded-xl border border-sage-200 text-sm" />
+        <div class="grid grid-cols-2 gap-2">
+          <input id="cf-portion" required placeholder="Porsi (1 mangkok)" class="w-full px-3 py-2.5 rounded-xl border border-sage-200 text-sm" />
+          <input id="cf-calories" required type="number" min="1" placeholder="Kalori (kkal)" class="w-full px-3 py-2.5 rounded-xl border border-sage-200 text-sm" />
+        </div>
+        <select id="cf-category" class="w-full px-3 py-2.5 rounded-xl border border-sage-200 text-sm bg-white">
+          <option>Karbohidrat</option><option selected>Lauk &amp; Protein</option><option>Sayur &amp; Buah</option><option>Takjil &amp; Camilan</option><option>Minuman</option>
+        </select>
+        <div class="grid grid-cols-3 gap-2">
+          <input id="cf-protein" type="number" min="0" step="0.5" placeholder="Protein (g)" class="px-2.5 py-2 rounded-xl border border-sage-200 text-sm" />
+          <input id="cf-carbs" type="number" min="0" step="0.5" placeholder="Karbo (g)" class="px-2.5 py-2 rounded-xl border border-sage-200 text-sm" />
+          <input id="cf-fat" type="number" min="0" step="0.5" placeholder="Lemak (g)" class="px-2.5 py-2 rounded-xl border border-sage-200 text-sm" />
+        </div>
+        <div class="flex gap-2">
+          <button type="button" onclick="closeModal('custom-food-modal')" class="flex-1 py-2.5 rounded-xl border border-sage-200 text-sm font-semibold">Batal</button>
+          <button type="submit" class="flex-1 py-2.5 rounded-xl bg-emerald-600 text-white text-sm font-semibold">Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Custom Exercise Modal -->
+  <div id="custom-exercise-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/40 backdrop-blur-sm">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-5 space-y-3">
+      <h3 class="text-lg font-bold text-sage-900">Tambah Olahraga Kustom</h3>
+      <form onsubmit="submitCustomExercise(event)" class="space-y-3">
+        <input id="ce-name" required placeholder="Nama Aktivitas" class="w-full px-3.5 py-2.5 rounded-xl border border-sage-200 text-sm" />
+        <div class="grid grid-cols-2 gap-2">
+          <input id="ce-duration" required type="number" min="1" placeholder="Durasi (menit)" class="px-3 py-2.5 rounded-xl border border-sage-200 text-sm" />
+          <input id="ce-calories" required type="number" min="1" placeholder="Kalori terbakar" class="px-3 py-2.5 rounded-xl border border-sage-200 text-sm" />
+        </div>
+        <input id="ce-time" placeholder="Waktu (opsional, misal Sore 17:00)" class="w-full px-3.5 py-2.5 rounded-xl border border-sage-200 text-sm" />
+        <div class="flex gap-2">
+          <button type="button" onclick="closeModal('custom-exercise-modal')" class="flex-1 py-2.5 rounded-xl border border-sage-200 text-sm font-semibold">Batal</button>
+          <button type="submit" class="flex-1 py-2.5 rounded-xl bg-emerald-600 text-white text-sm font-semibold">Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Confirm Clear Modal -->
+  <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/40 backdrop-blur-sm">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-5 space-y-4 text-center">
+      <h3 class="font-bold text-sage-900">Hapus Semua Catatan Hari Ini?</h3>
+      <p class="text-xs text-sage-500">Log makan, air putih, dan checklist olahraga hari ini akan dikosongkan.</p>
+      <div class="flex gap-2">
+        <button onclick="closeModal('confirm-modal')" class="flex-1 py-2.5 rounded-xl border border-sage-200 text-sm font-semibold">Batal</button>
+        <button onclick="executeClearToday()" class="flex-1 py-2.5 rounded-xl bg-rose-600 text-white text-sm font-semibold">Ya, Hapus</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const HIJRI_MONTHS = ['Muharram','Safar','Rabiul Awal','Rabiul Akhir','Jumadil Awal','Jumadil Akhir','Rajab',"Sya'ban",'Ramadhan','Syawal',"Dzulqa'dah",'Dzulhijjah'];
+    const GREG_MONTHS = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+    const DAYS_INDO = ['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
+    const DAYS_MON = ['Senin','Selasa','Rabu','Kamis','Jumat','Sabtu','Minggu'];
+
+    function g2jd(y, m, d) {
+      const a = Math.floor((14 - m) / 12), y2 = y + 4800 - a, m2 = m + 12 * a - 3;
+      return d + Math.floor((153 * m2 + 2) / 5) + 365 * y2 + Math.floor(y2 / 4) - Math.floor(y2 / 100) + Math.floor(y2 / 400) - 32045;
+    }
+    function g2h(y, m, d) {
+      let l = g2jd(y, m, d) - 1948440 + 10632;
+      const n = Math.floor((l - 1) / 10631);
+      l = l - 10631 * n + 354;
+      const j = Math.floor((10985 - l) / 5316) * Math.floor((50 * l) / 17719) + Math.floor(l / 5670) * Math.floor((43 * l) / 15238);
+      l = l - Math.floor((30 - j) / 15) * Math.floor((17719 * j) / 50) - Math.floor(j / 16) * Math.floor((15238 * j) / 43) + 29;
+      const hm = Math.floor((24 * l) / 709);
+      const hd = l - Math.floor((709 * hm) / 24);
+      const hy = 30 * n + j - 30;
+      return { day: hd, month: hm, year: hy, monthName: HIJRI_MONTHS[hm - 1] };
+    }
+    function eventsForHijri(h, dowMon) {
+      const list = [];
+      const eidF = h.month === 10 && h.day === 1;
+      const eidA = h.month === 12 && h.day === 10;
+      const tasyrik = h.month === 12 && h.day >= 11 && h.day <= 13;
+      const forbidden = eidF || eidA || tasyrik;
+      if (h.month === 1 && h.day === 1) list.push({ title: `Tahun Baru Islam ${h.year} H`, desc: 'Awal tahun penanggalan Hijriah.', type: 'hari_raya', emoji: '✨' });
+      if (h.month === 3 && h.day === 12) list.push({ title: 'Maulid Nabi Muhammad SAW', desc: 'Peringatan kelahiran Rasulullah SAW.', type: 'hari_raya', emoji: '🕌' });
+      if (h.month === 7 && h.day === 27) list.push({ title: "Isra Mi'raj Nabi Muhammad SAW", desc: 'Peringatan turunnya perintah shalat.', type: 'hari_raya', emoji: '🌌' });
+      if (h.month === 8 && h.day === 15) list.push({ title: "Nisfu Sya'ban", desc: 'Persiapan spiritual menyambut Ramadhan.', type: 'hari_raya', emoji: '🌕' });
+      if (h.month === 9 && h.day === 1) list.push({ title: `Awal Puasa Ramadhan ${h.year} H`, desc: 'Hari pertama puasa wajib Ramadhan.', type: 'hari_raya', emoji: '🌙' });
+      if (h.month === 9 && h.day === 17) list.push({ title: "Nuzulul Qur'an", desc: 'Peringatan turunnya Al-Qur’an.', type: 'hari_raya', emoji: '📖' });
+      if (h.month === 9 && [21,23,25,27,29].includes(h.day)) list.push({ title: '10 Malam Terakhir (Ganjil)', desc: 'Malam dianjurkan mencari Lailatul Qadar.', type: 'hari_raya', emoji: '🌟' });
+      if (eidF) list.push({ title: `Hari Raya Idul Fitri ${h.year} H`, desc: 'Hari kemenangan. Haram berpuasa.', type: 'haram', emoji: '🎉' });
+      if (eidA) list.push({ title: `Hari Raya Idul Adha ${h.year} H`, desc: 'Hari Raya Kurban. Haram berpuasa.', type: 'haram', emoji: '🕋' });
+      if (tasyrik) list.push({ title: `Hari Tasyrik (${h.day} Dzulhijjah)`, desc: 'Dilarang berpuasa pada hari Tasyrik.', type: 'haram', emoji: '⛔' });
+      if (h.month === 9) list.push({ title: `Puasa Ramadhan (Hari ke-${h.day})`, desc: 'Puasa wajib bulan suci Ramadhan.', type: 'wajib', emoji: '🌙' });
+      if (!forbidden && h.month !== 9) {
+        if (h.month === 1 && h.day === 9) list.push({ title: "Puasa Tasu'a", desc: 'Sunnah pendamping puasa Asyura.', type: 'sunnah', emoji: '🌿' });
+        if (h.month === 1 && h.day === 10) list.push({ title: 'Puasa Asyura', desc: 'Sunnah utama 10 Muharram.', type: 'sunnah', emoji: '💎' });
+        if (h.month === 10 && h.day >= 2 && h.day <= 7) list.push({ title: 'Puasa Sunnah Syawal', desc: '6 hari puasa bulan Syawal.', type: 'sunnah', emoji: '🌸' });
+        if (h.month === 12 && h.day >= 1 && h.day <= 8) list.push({ title: 'Puasa Awal Dzulhijjah', desc: 'Amalan utama awal Dzulhijjah.', type: 'sunnah', emoji: '🌿' });
+        if (h.month === 12 && h.day === 9) list.push({ title: 'Puasa Arafah', desc: 'Sunnah sangat utama 9 Dzulhijjah.', type: 'sunnah', emoji: '⭐' });
+        if (h.day >= 13 && h.day <= 15) list.push({ title: 'Puasa Ayyamul Bidh', desc: 'Puasa sunnah pertengahan bulan (13–15).', type: 'sunnah', emoji: '🌕' });
+        if (dowMon === 0 || dowMon === 3) list.push({ title: 'Puasa Senin–Kamis', desc: 'Puasa sunnah rutin Rasulullah SAW.', type: 'sunnah', emoji: '🌙' });
+      }
+      return list;
+    }
+    function pickType(evs) {
+      if (evs.some(e => e.type === 'haram')) return 'haram';
+      if (evs.some(e => e.type === 'hari_raya')) return 'hari_raya';
+      if (evs.some(e => e.type === 'wajib')) return 'wajib';
+      if (evs.some(e => e.type === 'sunnah')) return 'sunnah';
+      return null;
+    }
+    function typeStyle(t) {
+      if (t === 'wajib') return 'bg-emerald-100 border-emerald-400 text-emerald-900';
+      if (t === 'hari_raya') return 'bg-amber-100 border-amber-400 text-amber-900';
+      if (t === 'sunnah') return 'bg-sky-50 border-sky-200 text-sky-900';
+      if (t === 'haram') return 'bg-rose-100 border-rose-300 text-rose-900';
+      return 'bg-white border-sage-100 text-sage-900';
+    }
+    function upcomingEvents(limit = 18) {
+      const res = [], c = new Date(); c.setHours(12,0,0,0);
+      const seenAB = new Set(); let sSyw = false, sDzh = false;
+      for (let i = 0; i <= 370 && res.length < limit; i++) {
+        const y = c.getFullYear(), m = c.getMonth() + 1, d = c.getDate(), h = g2h(y, m, d);
+        const gLabel = `${d} ${GREG_MONTHS[m - 1]} ${y}`;
+        const add = (title, desc, type, emoji) => res.push({ title, desc, type, emoji, gLabel, hLabel: `${h.day} ${h.monthName} ${h.year} H`, days: i });
+        if (h.month === 1 && h.day === 1) add(`Tahun Baru Islam ${h.year} H`, '1 Muharram', 'hari_raya', '✨');
+        else if (h.month === 1 && h.day === 9) add("Puasa Tasu'a", '9 Muharram', 'sunnah', '🌿');
+        else if (h.month === 1 && h.day === 10) add('Puasa Asyura', '10 Muharram', 'sunnah', '💎');
+        else if (h.month === 3 && h.day === 12) add('Maulid Nabi Muhammad SAW', '12 Rabiul Awal', 'hari_raya', '🕌');
+        else if (h.month === 7 && h.day === 27) add("Isra Mi'raj Nabi Muhammad SAW", '27 Rajab', 'hari_raya', '🌌');
+        else if (h.month === 8 && h.day === 15) add("Nisfu Sya'ban", "15 Sya'ban", 'hari_raya', '🌕');
+        else if (h.month === 9 && h.day === 1) add(`Awal Puasa Ramadhan ${h.year} H`, 'Puasa wajib sebulan penuh', 'wajib', '🌙');
+        else if (h.month === 9 && h.day === 17) add("Nuzulul Qur'an", '17 Ramadhan', 'hari_raya', '📖');
+        else if (h.month === 9 && h.day === 21) add('10 Malam Terakhir Ramadhan', '21–29 Ramadhan', 'hari_raya', '🌟');
+        else if (h.month === 10 && h.day === 1) add(`Hari Raya Idul Fitri ${h.year} H`, 'Haram berpuasa', 'haram', '🎉');
+        else if (h.month === 10 && h.day === 2 && !sSyw) { sSyw = true; add('Puasa 6 Hari Syawal', '2–7 Syawal', 'sunnah', '🌸'); }
+        else if (h.month === 12 && h.day === 1 && !sDzh) { sDzh = true; add('Puasa Awal Dzulhijjah', '1–8 Dzulhijjah', 'sunnah', '🌿'); }
+        else if (h.month === 12 && h.day === 9) add('Puasa Arafah', '9 Dzulhijjah', 'sunnah', '⭐');
+        else if (h.month === 12 && h.day === 10) add(`Hari Raya Idul Adha ${h.year} H`, 'Haram berpuasa', 'haram', '🕋');
+        else if (h.month === 12 && h.day === 11) add('Hari Tasyrik', '11–13 Dzulhijjah (Haram puasa)', 'haram', '⛔');
+        const mk = `${h.year}-${h.month}`;
+        if (h.day === 13 && h.month !== 9 && h.month !== 12 && seenAB.size < 2 && !seenAB.has(mk)) {
+          seenAB.add(mk); add(`Puasa Ayyamul Bidh (${h.monthName})`, `13–15 ${h.monthName}`, 'sunnah', '🌕');
+        }
+        c.setDate(c.getDate() + 1);
+      }
+      return res;
+    }
+
+    const DEFAULT_FOODS = [
+      { id:'f1', name:'Nasi Putih', portion:'1 centong (100g)', calories:130, protein:2.7, carbs:28, fat:0.3, category:'Karbohidrat' },
+      { id:'f2', name:'Nasi Merah', portion:'1 centong (100g)', calories:110, protein:2.6, carbs:23, fat:0.9, category:'Karbohidrat' },
+      { id:'f3', name:'Roti Gandum', portion:'2 lembar', calories:160, protein:7, carbs:28, fat:2.2, category:'Karbohidrat' },
+      { id:'f4', name:'Kentang Rebus', portion:'1 buah sedang', calories:130, protein:3, carbs:30, fat:0.2, category:'Karbohidrat' },
+      { id:'f5', name:'Ubi Jalar Rebus', portion:'1 buah sedang', calories:115, protein:2, carbs:27, fat:0.1, category:'Karbohidrat' },
+      { id:'f6', name:'Oatmeal Masak', portion:'1 mangkok kecil', calories:150, protein:5, carbs:27, fat:2.5, category:'Karbohidrat' },
+      { id:'f7', name:'Singkong Rebus', portion:'1 potong sedang', calories:160, protein:1.4, carbs:38, fat:0.3, category:'Karbohidrat' },
+      { id:'f8', name:'Lontong / Ketupat', portion:'1 potong sedang', calories:145, protein:2.5, carbs:32, fat:0.4, category:'Karbohidrat' },
+      { id:'f9', name:'Dada Ayam Bakar', portion:'1 potong (100g)', calories:165, protein:31, carbs:0, fat:3.6, category:'Lauk & Protein' },
+      { id:'f10', name:'Dada Ayam Rebus', portion:'1 potong (100g)', calories:150, protein:29, carbs:0, fat:3.1, category:'Lauk & Protein' },
+      { id:'f11', name:'Ayam Goreng Paha', portion:'1 potong', calories:260, protein:22, carbs:4, fat:17, category:'Lauk & Protein' },
+      { id:'f12', name:'Telur Rebus', portion:'1 butir', calories:78, protein:6.3, carbs:0.6, fat:5.3, category:'Lauk & Protein' },
+      { id:'f13', name:'Telur Dadar', portion:'1 butir', calories:115, protein:6.5, carbs:1, fat:9.5, category:'Lauk & Protein' },
+      { id:'f14', name:'Tempe Goreng', portion:'2 potong sedang', calories:140, protein:9, carbs:7, fat:9, category:'Lauk & Protein' },
+      { id:'f15', name:'Tempe Rebus / Bacem', portion:'2 potong sedang', calories:95, protein:9.5, carbs:6, fat:3.8, category:'Lauk & Protein' },
+      { id:'f16', name:'Tahu Putih Kukus', portion:'2 potong sedang', calories:80, protein:8, carbs:2, fat:4.2, category:'Lauk & Protein' },
+      { id:'f17', name:'Tahu Goreng', portion:'2 potong sedang', calories:120, protein:8, carbs:3, fat:8.5, category:'Lauk & Protein' },
+      { id:'f18', name:'Ikan Kembung Bakar', portion:'1 ekor sedang', calories:145, protein:21, carbs:0, fat:6.5, category:'Lauk & Protein' },
+      { id:'f19', name:'Ikan Lele Goreng', portion:'1 ekor sedang', calories:205, protein:18, carbs:2, fat:13.5, category:'Lauk & Protein' },
+      { id:'f20', name:'Rendang Sapi', portion:'1 potong sedang', calories:195, protein:17, carbs:4, fat:12.5, category:'Lauk & Protein' },
+      { id:'f21', name:'Sayur Bayam Bening', portion:'1 mangkok', calories:40, protein:2.5, carbs:7, fat:0.4, category:'Sayur & Buah' },
+      { id:'f22', name:'Tumis Kangkung', portion:'1 mangkok', calories:85, protein:3, carbs:6, fat:5.5, category:'Sayur & Buah' },
+      { id:'f23', name:'Sayur Asem', portion:'1 mangkok', calories:75, protein:3, carbs:14, fat:1, category:'Sayur & Buah' },
+      { id:'f24', name:'Capcay Kuah', portion:'1 mangkok', calories:95, protein:5, carbs:11, fat:3.5, category:'Sayur & Buah' },
+      { id:'f25', name:'Pecel Sayur', portion:'1 piring', calories:210, protein:8, carbs:22, fat:10, category:'Sayur & Buah' },
+      { id:'f26', name:'Pisang Cavendish', portion:'1 buah sedang', calories:105, protein:1.3, carbs:27, fat:0.4, category:'Sayur & Buah' },
+      { id:'f27', name:'Apel Merah', portion:'1 buah sedang', calories:95, protein:0.5, carbs:25, fat:0.3, category:'Sayur & Buah' },
+      { id:'f28', name:'Pepaya Potong', portion:'1 mangkok (150g)', calories:60, protein:0.7, carbs:15, fat:0.4, category:'Sayur & Buah' },
+      { id:'f29', name:'Semangka Potong', portion:'2 potong sedang', calories:60, protein:1.2, carbs:15, fat:0.3, category:'Sayur & Buah' },
+      { id:'f30', name:'Alpukat Mentega', portion:'1/2 buah', calories:120, protein:1.5, carbs:6, fat:11, category:'Sayur & Buah' },
+      { id:'f31', name:'Kurma Ajwa / Sukkari', portion:'3 butir', calories:70, protein:0.6, carbs:18, fat:0.1, category:'Takjil & Camilan' },
+      { id:'f32', name:'Kolak Pisang Ubi', portion:'1 mangkok kecil', calories:280, protein:2.5, carbs:48, fat:9, category:'Takjil & Camilan' },
+      { id:'f38', name:'Bakso Sapi Kuah', portion:'1 mangkok', calories:320, protein:18, carbs:34, fat:12, category:'Takjil & Camilan' },
+      { id:'f39', name:'Mie Goreng Spesial', portion:'1 piring', calories:380, protein:11, carbs:54, fat:13, category:'Takjil & Camilan' },
+      { id:'f40', name:'Gado-gado Jakarta', portion:'1 piring', calories:340, protein:14, carbs:32, fat:17, category:'Takjil & Camilan' },
+      { id:'f41', name:'Soto Ayam Lamongan', portion:'1 mangkok', calories:290, protein:20, carbs:26, fat:11, category:'Takjil & Camilan' },
+      { id:'f42', name:'Bubur Ayam', portion:'1 mangkok', calories:310, protein:14, carbs:42, fat:9, category:'Takjil & Camilan' },
+      { id:'f33', name:'Teh Manis Hangat', portion:'1 gelas', calories:70, protein:0, carbs:18, fat:0, category:'Minuman' },
+      { id:'f34', name:'Teh Tawar / Hijau', portion:'1 gelas', calories:2, protein:0, carbs:0.5, fat:0, category:'Minuman' },
+      { id:'f35', name:'Kopi Hitam Tanpa Gula', portion:'1 cangkir', calories:5, protein:0.3, carbs:1, fat:0, category:'Minuman' },
+      { id:'f36', name:'Susu Rendah Lemak', portion:'1 gelas (250ml)', calories:105, protein:8, carbs:12, fat:2.5, category:'Minuman' },
+      { id:'f37', name:'Air Kelapa Muda', portion:'1 gelas (250ml)', calories:45, protein:1.7, carbs:9, fat:0.5, category:'Minuman' }
+    ];
+    const CATEGORIES = ['Semua','Karbohidrat','Lauk & Protein','Sayur & Buah','Takjil & Camilan','Minuman'];
+    const FASTING_SLOTS = [
+      { key:'sahur', label:'Sahur', emoji:'🌙', desc:'Energi tahan lama & hidrasi' },
+      { key:'buka', label:'Berbuka / Takjil', emoji:'🌴', desc:'Batalkan puasa dengan yang ringan' },
+      { key:'malam', label:'Makan Malam', emoji:'🍽️', desc:'Makan seimbang setelah isya' }
+    ];
+    const NORMAL_SLOTS = [
+      { key:'sarapan', label:'Sarapan', emoji:'🌅', desc:'Awali hari dengan nutrisi' },
+      { key:'siang', label:'Makan Siang', emoji:'☀️', desc:'Asupan utama di tengah hari' },
+      { key:'malam', label:'Makan Malam', emoji:'🌙', desc:'Makan secukupnya' },
+      { key:'camilan', label:'Camilan', emoji:'🍎', desc:'Buah atau snack sehat' }
+    ];
+    const FASTING_EX = [
+      { id:'ef1', name:'Peregangan Pagi Ringan', duration:10, calories:35, time:'Pagi (06:30)', desc:'Stretching ringan tanpa keringat berlebih.', icon:'🧘' },
+      { id:'ef2', name:'Jalan Santai Sore / Ngabuburit', duration:25, calories:110, time:'Sore menjelang buka', desc:'Tempo santai sebelum waktu berbuka.', icon:'🚶' },
+      { id:'ef3', name:'Relaksasi & Mobility Malam', duration:10, calories:30, time:'Malam (Setelah Isya)', desc:'Mobilitas pinggul dan pernapasan dalam.', icon:'🌙' }
+    ];
+    const NORMAL_EX = [
+      { id:'en1', name:'Jalan Cepat Pagi', duration:30, calories:150, time:'Pagi', desc:'Langkah konstan untuk metabolisme.', icon:'🚶' },
+      { id:'en2', name:'Low-Impact Cardio / Stretching', duration:20, calories:110, time:'Sore', desc:'Gerakan ringan tanpa lompatan tinggi.', icon:'💪' }
+    ];
+    const SAMPLE_SCANS = [
+      { name:'[Sampel] Nasi Merah & Dada Ayam Bakar', portion:'1 piring sedang (320g)', calories:375, protein:35, carbs:34, fat:8.5, fiber:5.2, tip:'Protein tinggi & karbo kompleks membuat kenyang lebih lama saat sahur atau makan malam.' },
+      { name:'[Sampel] Soto Ayam Lamongan', portion:'1 mangkok (350g)', calories:290, protein:20, carbs:26, fat:11, fiber:2.8, tip:'Kurangi kerupuk untuk menjaga kalori dan natrium.' },
+      { name:'[Sampel] Kurma Ajwa & Air Kelapa Muda', portion:'3 butir + 1 gelas', calories:115, protein:2.3, carbs:27, fat:0.6, fiber:2.4, tip:'Takjil sunnah yang lembut untuk memulihkan energi & elektrolit.' }
+    ];
+
+    const KEY = 'sehatsunnah_web_v2';
+    const todayKey = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; };
+    let state = JSON.parse(localStorage.getItem(KEY) || 'null') || {
+      targetCalories: 1800, sahurTime: '04:00', bukaTime: '18:00', manualMode: null,
+      customFoods: [], logs: {}, water: {}, exChecks: {}, customEx: {}, weeklyChecks: {}, scanHistory: [], activeCategory: 'Semua'
+    };
+    const save = () => localStorage.setItem(KEY, JSON.stringify(state));
+
+    const nowInit = new Date();
+    let calYear = nowInit.getFullYear(), calMonth = nowInit.getMonth() + 1;
+    let selDay = { y: calYear, m: calMonth, d: nowInit.getDate() };
+    let agendaFilter = 'Semua';
+    let lastSampleScan = null;
+    const allUpcoming = upcomingEvents(20);
+
+    function isFasting() {
+      if (state.manualMode !== null) return state.manualMode;
+      const h = g2h(new Date().getFullYear(), new Date().getMonth()+1, new Date().getDate());
+      const dow = new Date().getDay();
+      if ((h.month === 10 && h.day === 1) || (h.month === 12 && h.day >= 10 && h.day <= 13)) return false;
+      return h.month === 9 || dow === 1 || dow === 4;
+    }
+    const activeSlots = () => isFasting() ? FASTING_SLOTS : NORMAL_SLOTS;
+    const activeRecEx = () => isFasting() ? FASTING_EX : NORMAL_EX;
+
+    function toast(msg, warn = false) {
+      const c = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      el.className = `${warn ? 'bg-amber-500' : 'bg-emerald-600'} text-white px-4 py-2.5 rounded-xl shadow-lg text-sm font-semibold animate-fade`;
+      el.textContent = msg;
+      c.appendChild(el);
+      setTimeout(() => el.remove(), 2200);
+    }
+    function openModal(id) { document.getElementById(id).classList.remove('hidden'); document.getElementById(id).classList.add('flex'); }
+    function closeModal(id) { document.getElementById(id).classList.add('hidden'); document.getElementById(id).classList.remove('flex'); }
+
+    function switchTab(tab, subTab = null) {
+      document.querySelectorAll('.tab-content').forEach(s => s.classList.add('hidden'));
+      document.getElementById(`tab-${tab}`).classList.remove('hidden');
+      document.querySelectorAll('.nav-btn').forEach(b => {
+        b.className = b.dataset.tab === tab
+          ? 'nav-btn px-4 py-2 rounded-lg text-sm font-semibold tab-active'
+          : 'nav-btn px-4 py-2 rounded-lg text-sm font-semibold text-sage-600 hover:bg-white/60';
+      });
+      document.querySelectorAll('.mobile-nav-btn').forEach(b => {
+        b.className = b.dataset.tab === tab
+          ? 'mobile-nav-btn flex flex-col items-center px-3 py-1 rounded-xl text-[11px] font-bold text-emerald-700 bg-emerald-50'
+          : 'mobile-nav-btn flex flex-col items-center px-3 py-1 rounded-xl text-[11px] font-semibold text-sage-500';
+      });
+      if (tab === 'jadwal' && subTab !== null) setJadwalSubTab(subTab);
+      if (tab === 'makanan') { populateSlots(); renderFoodDatabase(); }
+      if (tab === 'olahraga') renderExercise();
+      if (tab === 'jadwal') { renderCalendar(); renderWeekly(); renderAgenda(); loadSettings(); }
+      if (tab === 'beranda') renderDashboard();
+      if (tab === 'scan') renderScanHistory();
+    }
+    function setJadwalSubTab(idx) {
+      document.getElementById('jadwal-calendar-panel').classList.toggle('hidden', idx !== 0);
+      document.getElementById('jadwal-settings-panel').classList.toggle('hidden', idx !== 1);
+      document.getElementById('subtab-calendar').className = idx === 0
+        ? 'flex-1 py-2.5 rounded-lg text-sm font-bold bg-white text-emerald-700 shadow-sm'
+        : 'flex-1 py-2.5 rounded-lg text-sm font-semibold text-sage-600';
+      document.getElementById('subtab-settings').className = idx === 1
+        ? 'flex-1 py-2.5 rounded-lg text-sm font-bold bg-white text-emerald-700 shadow-sm'
+        : 'flex-1 py-2.5 rounded-lg text-sm font-semibold text-sage-600';
+    }
+    function toggleDayMode() {
+      state.manualMode = !isFasting();
+      save(); renderAll();
+      toast(state.manualMode ? 'Beralih ke Mode Puasa' : 'Beralih ke Mode Hari Biasa', state.manualMode);
+    }
+
+    function updateCountdown() {
+      const now = new Date();
+      const [sh, sm] = state.sahurTime.split(':').map(Number);
+      const [bh, bm] = state.bukaTime.split(':').map(Number);
+      if (isFasting()) {
+        const s = new Date(now); s.setHours(sh, sm, 0, 0);
+        const b = new Date(now); b.setHours(bh, bm, 0, 0);
+        let lbl = '', tgt = null;
+        if (now < s) { lbl = `Menuju Sahur (${state.sahurTime})`; tgt = s; }
+        else if (now < b) { lbl = `Menuju Berbuka (${state.bukaTime})`; tgt = b; }
+        else { s.setDate(s.getDate() + 1); lbl = `Menuju Sahur Besok (${state.sahurTime})`; tgt = s; }
+        const diff = Math.max(0, Math.floor((tgt - now) / 1000));
+        document.getElementById('countdown-label').textContent = lbl;
+        document.getElementById('countdown-timer').textContent = `${String(Math.floor(diff/3600)).padStart(2,'0')}:${String(Math.floor((diff%3600)/60)).padStart(2,'0')}:${String(diff%60).padStart(2,'0')}`;
+      } else {
+        const t = new Date(now); t.setHours(sh, sm, 0, 0);
+        for (let i = 0; i < 8; i++) {
+          if ((t.getDay() === 1 || t.getDay() === 4) && t > now) break;
+          t.setDate(t.getDate() + 1);
+        }
+        const diff = Math.max(0, Math.floor((t - now) / 1000));
+        const d = Math.floor(diff / 86400), hh = Math.floor((diff % 86400) / 3600), mm = Math.floor((diff % 3600) / 60), ss = diff % 60;
+        document.getElementById('countdown-label').textContent = `Puasa ${DAYS_INDO[t.getDay()]} (${state.sahurTime})`;
+        document.getElementById('countdown-timer').textContent = `${d > 0 ? d + 'h ' : ''}${String(hh).padStart(2,'0')}:${String(mm).padStart(2,'0')}:${String(ss).padStart(2,'0')}`;
+      }
+    }
+
+    function renderHeader() {
+      const now = new Date(), h = g2h(now.getFullYear(), now.getMonth()+1, now.getDate());
+      document.getElementById('header-date-text').textContent = `${DAYS_INDO[now.getDay()]}, ${now.getDate()} ${GREG_MONTHS[now.getMonth()]} ${now.getFullYear()} • ${h.day} ${h.monthName} ${h.year} H`;
+      const f = isFasting();
+      document.getElementById('toggle-mode-btn').className = `flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold border shrink-0 ${f ? 'border-amber-200 bg-amber-50 text-amber-800' : 'border-emerald-200 bg-emerald-50 text-emerald-800'}`;
+      document.getElementById('mode-indicator-dot').className = `w-2 h-2 rounded-full ${f ? 'bg-amber-500' : 'bg-emerald-500'}`;
+      document.getElementById('mode-badge-label').textContent = f ? 'Puasa' : 'Hari Biasa';
+    }
+
+    function renderDashboard() {
+      const now = new Date(), h = g2h(now.getFullYear(), now.getMonth()+1, now.getDate()), f = isFasting(), k = todayKey();
+      document.getElementById('status-banner').className = `rounded-2xl p-5 text-white shadow-lg relative overflow-hidden ${f ? 'fasting-badge' : 'normal-badge'}`;
+      document.getElementById('banner-day-badge').textContent = `Hari ${DAYS_INDO[now.getDay()]}`;
+      document.getElementById('banner-hijri-badge').textContent = `${h.day} ${h.monthName} ${h.year} H`;
+      document.getElementById('banner-sim-badge').classList.toggle('hidden', state.manualMode === null);
+      document.getElementById('banner-title').textContent = (h.month === 9 && state.manualMode === null) ? 'Mode Puasa Ramadhan' : (f ? 'Mode Puasa Senin-Kamis' : 'Mode Hari Biasa');
+      document.getElementById('banner-subtitle').textContent = f ? 'Atur asupan sahur, takjil berbuka, dan makan malam seimbang.' : 'Jaga defisit kalori dengan makan teratur dan hidrasi cukup.';
+      document.getElementById('schedule-times-summary').textContent = `Sahur ${state.sahurTime} • Buka ${state.bukaTime} WIB`;
+      document.getElementById('water-tip-text').textContent = f ? 'Pola puasa: 2 gelas buka, 4 gelas malam, 2 gelas sahur.' : 'Target 8 gelas air putih (2 liter) merata sepanjang hari.';
+
+      const logs = state.logs[k] || [];
+      const totalIn = logs.reduce((s, x) => s + x.calories, 0);
+      const recChecks = state.exChecks[k] || {};
+      const burned = activeRecEx().reduce((s, e) => s + (recChecks[e.id] ? e.calories : 0), 0) + (state.customEx[k] || []).reduce((s, e) => s + (e.done ? e.calories : 0), 0);
+      const net = Math.max(0, totalIn - burned);
+      const target = Number(state.targetCalories) || 1800;
+      const rem = target - net;
+      const pct = Math.min(100, Math.round((net / target) * 100));
+      document.getElementById('total-calories-consumed').textContent = totalIn;
+      document.getElementById('target-calories-display').textContent = target;
+      document.getElementById('summary-cal-in').textContent = `${totalIn} kkal`;
+      document.getElementById('summary-cal-burned').textContent = `${burned} kkal`;
+      document.getElementById('summary-cal-net').textContent = `${net} kkal`;
+      const remEl = document.getElementById('remaining-calories');
+      remEl.textContent = rem >= 0 ? `${rem} kkal` : `Lebih ${Math.abs(rem)} kkal`;
+      remEl.className = `text-lg font-bold tabular-nums ${rem >= 0 ? 'text-emerald-600' : 'text-rose-600'}`;
+      document.getElementById('calorie-progress-bar').style.width = `${pct}%`;
+      document.getElementById('calorie-percent-text').textContent = `${pct}%`;
+      document.getElementById('calorie-status-msg').textContent = totalIn === 0 ? 'Belum ada catatan makan hari ini.' : (net > target ? 'Kalori bersih melebihi target.' : 'Progres kalori harian berjalan baik!');
+
+      const w = state.water[k] || 0;
+      document.getElementById('water-count-text').textContent = w;
+      document.getElementById('water-ml-text').textContent = `${w * 250} ml / 2000 ml`;
+      document.getElementById('water-glasses-grid').innerHTML = Array.from({length:8}, (_,i) => {
+        const idx = i + 1, on = idx <= w;
+        return `<button onclick="setWater(${on && idx===w ? idx-1 : idx})" class="h-11 rounded-xl border text-xs font-bold transition-all ${on ? 'bg-sky-500 border-sky-600 text-white' : 'bg-sky-50 border-sky-200 text-sky-600'}">💧${idx}</button>`;
+      }).join('');
+
+      document.getElementById('meal-logs-container').innerHTML = activeSlots().map(slot => {
+        const sLogs = logs.filter(l => l.slot === slot.key);
+        const sCal = sLogs.reduce((a, b) => a + b.calories, 0);
+        return `<div class="card-soft rounded-2xl p-4 space-y-2">
+          <div class="flex items-center justify-between">
+            <div><div class="font-bold text-sm text-sage-900">${slot.emoji} ${slot.label}</div><div class="text-[11px] text-sage-500">${slot.desc}</div></div>
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-bold ${sCal>0 ? 'text-emerald-700' : 'text-sage-400'}">${sCal} kkal</span>
+              <button onclick="openSlot('${slot.key}')" class="w-8 h-8 rounded-full bg-emerald-50 text-emerald-700 font-bold">+</button>
+            </div>
+          </div>
+          ${sLogs.length === 0 ? `<div class="text-center text-xs text-sage-400 py-2 bg-sage-50 rounded-xl">Belum ada catatan</div>` : sLogs.map(l => `
+            <div class="flex items-center justify-between pt-2 border-t border-sage-100 text-sm">
+              <div><div class="font-medium text-sage-900">${l.name}</div><div class="text-[11px] text-sage-500">${l.portion} • ${l.time}</div></div>
+              <div class="flex items-center gap-2"><span class="font-bold text-sage-800">${l.calories} kkal</span><button onclick="deleteLog('${l.id}')" class="text-sage-400 hover:text-rose-600 text-xs">✕</button></div>
+            </div>`).join('')}
+        </div>`;
+      }).join('');
+
+      const doneEx = [
+        ...activeRecEx().filter(e => recChecks[e.id]).map(e => ({ ...e, custom:false })),
+        ...(state.customEx[k] || []).filter(e => e.done).map(e => ({ ...e, custom:true }))
+      ];
+      document.getElementById('dashboard-exercise-summary').innerHTML = doneEx.length === 0
+        ? `<div class="text-center py-2 text-xs text-sage-500">Belum ada olahraga selesai hari ini.</div>`
+        : doneEx.map(e => `<div class="flex items-center justify-between py-2 border-b border-sage-100 last:border-b-0"><div class="text-sm font-semibold">${e.icon||'⭐'} ${e.name} <span class="text-xs font-normal text-sage-500">(${e.duration} mnt)</span></div><span class="text-xs font-bold text-amber-700 bg-amber-50 px-2.5 py-1 rounded-full">-${e.calories} kkal</span></div>`).join('');
+
+      document.getElementById('dashboard-hijri-sub').textContent = `${h.day} ${h.monthName} ${h.year} H`;
+      document.getElementById('dashboard-upcoming-events').innerHTML = allUpcoming.slice(0, 3).map(ev => `
+        <div class="rounded-xl border p-3 flex items-center justify-between gap-2 ${typeStyle(ev.type)}">
+          <div class="min-w-0"><div class="text-sm font-bold truncate">${ev.emoji} ${ev.title}</div><div class="text-[11px] opacity-80">${ev.gLabel} • ${ev.hLabel}</div></div>
+          <span class="px-2.5 py-1 rounded-full bg-white text-[11px] font-bold shrink-0">${ev.days === 0 ? 'Hari ini' : ev.days + ' hr lagi'}</span>
+        </div>`).join('');
+      updateCountdown();
+    }
+
+    function setWater(v) { state.water[todayKey()] = v; save(); renderDashboard(); }
+    function resetWater() { state.water[todayKey()] = 0; save(); renderDashboard(); toast('Hidrasi direset', true); }
+    function openSlot(slotKey) { switchTab('makanan'); document.getElementById('quick-slot-select').value = slotKey; }
+    function deleteLog(id) { const k = todayKey(); state.logs[k] = (state.logs[k]||[]).filter(x => x.id !== id); save(); renderDashboard(); toast('Catatan dihapus', true); }
+
+    function populateSlots() {
+      const opts = activeSlots().map(s => `<option value="${s.key}">${s.emoji} ${s.label}</option>`).join('');
+      document.getElementById('quick-slot-select').innerHTML = opts;
+    }
+    function renderFoodDatabase() {
+      document.getElementById('category-pills').innerHTML = CATEGORIES.map(c => `<button onclick="state.activeCategory='${c}';renderFoodDatabase()" class="px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap border ${state.activeCategory===c ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white text-sage-700 border-sage-200'}">${c}</button>`).join('');
+      const q = (document.getElementById('food-search-input').value || '').toLowerCase();
+      const foods = [...state.customFoods, ...DEFAULT_FOODS].filter(f => (state.activeCategory === 'Semua' || f.category === state.activeCategory) && (f.name.toLowerCase().includes(q) || f.category.toLowerCase().includes(q)));
+      document.getElementById('food-grid').innerHTML = foods.map(f => `
+        <div class="card-soft rounded-2xl p-4 flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div class="text-[10px] font-bold text-emerald-700 uppercase">${f.category}</div>
+            <div class="font-bold text-sm text-sage-900 truncate">${f.name}</div>
+            <div class="text-xs text-sage-500">${f.portion}</div>
+            <div class="text-[10px] text-sage-400">P:${f.protein}g • K:${f.carbs}g • L:${f.fat}g</div>
+          </div>
+          <div class="text-right shrink-0">
+            <div class="text-sm font-extrabold">${f.calories} kkal</div>
+            <button onclick="addFood('${f.id}')" class="mt-1 px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-semibold">+ Tambah</button>
+          </div>
+        </div>`).join('');
+    }
+    function addFood(id) {
+      const f = [...state.customFoods, ...DEFAULT_FOODS].find(x => x.id === id); if (!f) return;
+      const slot = document.getElementById('quick-slot-select').value || activeSlots()[0].key;
+      const k = todayKey(), now = new Date();
+      if (!state.logs[k]) state.logs[k] = [];
+      state.logs[k].push({ id: 'l_' + Date.now(), name: f.name, portion: f.portion, calories: f.calories, slot, time: `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}` });
+      save(); renderDashboard(); toast(`${f.name} ditambahkan!`);
+    }
+    function submitCustomFood(e) {
+      e.preventDefault();
+      state.customFoods.unshift({
+        id: 'cf_' + Date.now(),
+        name: document.getElementById('cf-name').value.trim(),
+        portion: document.getElementById('cf-portion').value.trim(),
+        calories: parseInt(document.getElementById('cf-calories').value, 10),
+        category: document.getElementById('cf-category').value,
+        protein: parseFloat(document.getElementById('cf-protein').value)||0,
+        carbs: parseFloat(document.getElementById('cf-carbs').value)||0,
+        fat: parseFloat(document.getElementById('cf-fat').value)||0
+      });
+      save(); closeModal('custom-food-modal'); e.target.reset(); renderFoodDatabase(); toast('Makanan kustom disimpan!');
+    }
+
+    function handleScanFile(e) {
+      const file = e.target.files?.[0]; if (!file) return;
+      const r = new FileReader();
+      r.onload = () => {
+        document.getElementById('scan-preview-img').src = r.result;
+        document.getElementById('scan-preview-wrap').classList.remove('hidden');
+        document.getElementById('scan-picker-wrap').classList.add('hidden');
+      };
+      r.readAsDataURL(file);
+    }
+    function resetScan() {
+      document.getElementById('scan-preview-wrap').classList.add('hidden');
+      document.getElementById('scan-picker-wrap').classList.remove('hidden');
+      document.getElementById('scan-result-card').classList.add('hidden');
+    }
+    function analyzeSampleScan() {
+      const s = SAMPLE_SCANS[Math.floor(Math.random() * SAMPLE_SCANS.length)];
+      lastSampleScan = s;
+      state.scanHistory.unshift({ ...s, id: Date.now() });
+      state.scanHistory = state.scanHistory.slice(0, 20);
+      save();
+      const card = document.getElementById('scan-result-card');
+      card.classList.remove('hidden');
+      card.innerHTML = `<div class="flex justify-between items-start gap-2"><div><span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[10px] font-bold">CONTOH SAMPEL LOKAL</span><h3 class="text-lg font-bold mt-1">${s.name}</h3><p class="text-xs text-sage-500">${s.portion}</p></div><div class="text-right font-extrabold text-emerald-700 text-xl">${s.calories} kkal</div></div>
+        <div class="grid grid-cols-4 gap-2 text-center text-xs"><div class="bg-sky-50 rounded-xl p-2"><div class="font-bold">${s.protein}g</div>Protein</div><div class="bg-amber-50 rounded-xl p-2"><div class="font-bold">${s.carbs}g</div>Karbo</div><div class="bg-rose-50 rounded-xl p-2"><div class="font-bold">${s.fat}g</div>Lemak</div><div class="bg-lime-50 rounded-xl p-2"><div class="font-bold">${s.fiber}g</div>Serat</div></div>
+        <p class="text-xs text-amber-900 bg-amber-50 border border-amber-200 rounded-xl p-3">💡 ${s.tip}</p>
+        <button onclick="logLastSample()" class="w-full py-2.5 rounded-xl bg-emerald-600 text-white text-sm font-bold">+ Tambahkan ke Catatan Harian</button>`;
+      renderScanHistory();
+    }
+    function logLastSample() {
+      if (!lastSampleScan) return;
+      const k = todayKey(), now = new Date();
+      if (!state.logs[k]) state.logs[k] = [];
+      state.logs[k].push({ id: 'sc_' + Date.now(), name: lastSampleScan.name, portion: lastSampleScan.portion, calories: lastSampleScan.calories, slot: activeSlots()[0].key, time: `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}` });
+      save(); renderDashboard(); toast('Hasil sampel ditambahkan ke log!');
+    }
+    function renderScanHistory() {
+      const btn = document.getElementById('clear-scan-btn');
+      btn.classList.toggle('hidden', state.scanHistory.length === 0);
+      document.getElementById('scan-history-list').innerHTML = state.scanHistory.length === 0
+        ? `<div class="text-xs text-sage-400 text-center py-3">Belum ada riwayat scan.</div>`
+        : state.scanHistory.map(s => `<div class="flex justify-between items-center py-2 border-b border-sage-100 last:border-b-0 text-sm"><div><div class="font-semibold">${s.name}</div><div class="text-[11px] text-sage-500">${s.portion} • ${s.calories} kkal</div></div></div>`).join('');
+    }
+    function clearScanHistory() { state.scanHistory = []; save(); renderScanHistory(); toast('Riwayat dihapus', true); }
+
+    function renderExercise() {
+      const f = isFasting(), k = todayKey(), checks = state.exChecks[k] || {}, custom = state.customEx[k] || [];
+      document.getElementById('exercise-banner').className = `rounded-2xl p-5 text-white shadow-lg ${f ? 'fasting-badge' : 'normal-badge'}`;
+      document.getElementById('exercise-mode-pill').textContent = f ? 'Mode Puasa' : 'Mode Hari Biasa';
+      document.getElementById('exercise-banner-title').textContent = f ? 'Olahraga Ringan Aman Saat Puasa' : 'Jadwal Olahraga Ringan Harian';
+      document.getElementById('exercise-banner-desc').textContent = f ? 'Intensitas rendah agar tubuh tetap bugar tanpa dehidrasi.' : 'Kombinasi kardio ringan & peregangan.';
+      document.getElementById('exercise-tips-title').textContent = f ? 'Tips Aman Saat Puasa' : 'Tips Hidrasi & Pemulihan';
+      document.getElementById('exercise-tips-body').textContent = f ? 'Waktu terbaik 20–30 menit sebelum berbuka atau setelah Isya.' : 'Minum air putih sebelum dan sesudah berolahraga.';
+      const rec = activeRecEx();
+      const burned = rec.reduce((s, e) => s + (checks[e.id] ? e.calories : 0), 0) + custom.reduce((s, e) => s + (e.done ? e.calories : 0), 0);
+      const count = rec.filter(e => checks[e.id]).length + custom.filter(e => e.done).length;
+      document.getElementById('exercise-total-burned').textContent = burned;
+      document.getElementById('exercise-completed-count').textContent = `${count} aktivitas selesai`;
+      document.getElementById('exercise-list-container').innerHTML = [
+        ...rec.map(e => { const done = !!checks[e.id]; return `<button onclick="toggleEx('${e.id}')" class="w-full text-left card-soft rounded-2xl p-4 flex justify-between items-center ${done?'border-emerald-300 bg-emerald-50/50':''}"><div class="flex items-center gap-3"><span class="w-6 h-6 rounded-lg border-2 flex items-center justify-center ${done?'bg-emerald-600 border-emerald-600 text-white':'border-sage-300'}">${done?'✓':''}</span><div><div class="font-bold text-sm ${done?'line-through opacity-75':''}">${e.icon} ${e.name}</div><div class="text-xs text-sage-500">${e.time} • ${e.duration} mnt</div></div></div><span class="font-extrabold text-sm">${e.calories} kkal</span></button>`; }),
+        ...custom.map(e => `<div class="card-soft rounded-2xl p-4 flex justify-between items-center ${e.done?'border-emerald-300 bg-emerald-50/50':''}"><button onclick="toggleCEx('${e.id}')" class="flex items-center gap-3 text-left flex-1"><span class="w-6 h-6 rounded-lg border-2 flex items-center justify-center ${e.done?'bg-emerald-600 border-emerald-600 text-white':'border-sage-300'}">${e.done?'✓':''}</span><div><div class="font-bold text-sm">⭐ ${e.name}</div><div class="text-xs text-sage-500">${e.time||'Kustom'} • ${e.duration} mnt</div></div></button><span class="font-extrabold text-sm mr-2">${e.calories} kkal</span><button onclick="delCEx('${e.id}')" class="text-sage-400 hover:text-rose-600 text-xs">✕</button></div>`)
+      ].join('');
+    }
+    function toggleEx(id) { const k = todayKey(); if (!state.exChecks[k]) state.exChecks[k] = {}; state.exChecks[k][id] = !state.exChecks[k][id]; save(); renderExercise(); renderDashboard(); }
+    function toggleCEx(id) { const it = (state.customEx[todayKey()]||[]).find(x => x.id === id); if (it) { it.done = !it.done; save(); renderExercise(); renderDashboard(); } }
+    function delCEx(id) { const k = todayKey(); state.customEx[k] = (state.customEx[k]||[]).filter(x => x.id !== id); save(); renderExercise(); renderDashboard(); }
+    function submitCustomExercise(e) {
+      e.preventDefault(); const k = todayKey(); if (!state.customEx[k]) state.customEx[k] = [];
+      state.customEx[k].push({ id: 'ce_' + Date.now(), name: document.getElementById('ce-name').value.trim(), duration: parseInt(document.getElementById('ce-duration').value, 10), calories: parseInt(document.getElementById('ce-calories').value, 10), time: document.getElementById('ce-time').value.trim(), done: true });
+      save(); closeModal('custom-exercise-modal'); e.target.reset(); renderExercise(); renderDashboard(); toast('Olahraga dicatat!');
+    }
+
+    function shiftCalMonth(d) { const c = new Date(calYear, calMonth - 1 + d, 1); calYear = c.getFullYear(); calMonth = c.getMonth() + 1; renderCalendar(); }
+    function jumpCalToday() { const n = new Date(); calYear = n.getFullYear(); calMonth = n.getMonth()+1; selDay = { y: calYear, m: calMonth, d: n.getDate() }; renderCalendar(); }
+    function jumpCal(y, m, d) { calYear = y; calMonth = m; selDay = { y, m, d }; renderCalendar(); }
+    function renderCalendar() {
+      const startH = g2h(calYear, calMonth, 1), daysInM = new Date(calYear, calMonth, 0).getDate(), endH = g2h(calYear, calMonth, daysInM);
+      document.getElementById('cal-greg-label').textContent = `${GREG_MONTHS[calMonth - 1]} ${calYear}`;
+      document.getElementById('cal-hijri-label').textContent = startH.month === endH.month ? `${startH.monthName} ${startH.year} H` : `${startH.monthName} – ${endH.monthName} ${endH.year} H`;
+      const firstOff = (new Date(calYear, calMonth - 1, 1).getDay() + 6) % 7;
+      const now = new Date();
+      let html = '';
+      for (let i = 0; i < firstOff; i++) html += `<div class="h-12"></div>`;
+      for (let d = 1; d <= daysInM; d++) {
+        const dowMon = (new Date(calYear, calMonth - 1, d).getDay() + 6) % 7;
+        const h = g2h(calYear, calMonth, d), evs = eventsForHijri(h, dowMon), t = pickType(evs);
+        const isToday = calYear === now.getFullYear() && calMonth === now.getMonth()+1 && d === now.getDate();
+        const isSel = selDay.y === calYear && selDay.m === calMonth && selDay.d === d;
+        const dot = t === 'wajib' ? 'bg-emerald-600' : t === 'hari_raya' ? 'bg-amber-500' : t === 'sunnah' ? 'bg-sky-500' : t === 'haram' ? 'bg-rose-500' : '';
+        html += `<button onclick="selDay={y:${calYear},m:${calMonth},d:${d}};renderCalendar()" class="h-12 rounded-xl border flex flex-col items-center justify-center transition-all ${isSel ? 'bg-emerald-600 border-emerald-700 text-white' : typeStyle(t)} ${isToday && !isSel ? 'ring-2 ring-emerald-500' : ''}">
+          <span class="text-xs font-bold leading-none">${d}</span>
+          <span class="text-[9px] leading-tight ${isSel ? 'text-emerald-100' : 'text-sage-500'}">${h.day}</span>
+          ${dot ? `<span class="w-1.5 h-1.5 rounded-full mt-0.5 ${isSel ? 'bg-white' : dot}"></span>` : ''}
+        </button>`;
+      }
+      document.getElementById('cal-grid').innerHTML = html;
+
+      const sDowMon = (new Date(selDay.y, selDay.m - 1, selDay.d).getDay() + 6) % 7;
+      const sh = g2h(selDay.y, selDay.m, selDay.d), sEvs = eventsForHijri(sh, sDowMon);
+      document.getElementById('cal-selected-detail').innerHTML = `
+        <div class="font-bold text-sm text-sage-900">${DAYS_MON[sDowMon]}, ${selDay.d} ${GREG_MONTHS[selDay.m - 1]} ${selDay.y}</div>
+        <div class="text-xs font-semibold text-emerald-700">${sh.day} ${sh.monthName} ${sh.year} H</div>
+        ${sEvs.length === 0 ? `<div class="text-xs text-sage-500 bg-white rounded-lg p-2 border border-sage-100">Hari biasa (bebas berpuasa sunnah sesuai kemampuan).</div>` : sEvs.map(e => `<div class="rounded-lg border p-2 ${typeStyle(e.type)} text-xs"><strong>${e.emoji} ${e.title}</strong><div class="opacity-85">${e.desc}</div></div>`).join('')}`;
+    }
+
+    function renderWeekly() {
+      const todayName = DAYS_INDO[new Date().getDay()]; let done = 0;
+      document.getElementById('weekly-calendar-grid').innerHTML = DAYS_MON.map(day => {
+        const isF = day === 'Senin' || day === 'Kamis', ch = !!state.weeklyChecks[day], isT = day === todayName;
+        if (ch) done++;
+        return `<button onclick="state.weeklyChecks['${day}']=!state.weeklyChecks['${day}'];save();renderWeekly()" class="p-3 rounded-xl border text-left transition-all ${ch ? 'bg-emerald-600 border-emerald-600 text-white' : isF ? 'bg-amber-50 border-amber-200' : 'bg-white border-sage-200'} ${isT && !ch ? 'ring-2 ring-emerald-500' : ''}">
+          <div class="flex justify-between items-center text-xs font-bold"><span>${day}</span><span>${ch?'✓':''}</span></div>
+          <div class="text-[10px] mt-2">${isF ? '🌙 Puasa' : 'Biasa'} ${isT ? '• Hari ini' : ''}</div>
+        </button>`;
+      }).join('');
+      document.getElementById('weekly-progress-badge').textContent = `${done}/7 Selesai`;
+    }
+
+    function renderAgenda() {
+      const filters = ['Semua','Hari Raya','Ramadhan','Puasa Sunnah'];
+      document.getElementById('agenda-filters').innerHTML = filters.map(f => `<button onclick="agendaFilter='${f}';renderAgenda()" class="px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap border ${agendaFilter===f ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white text-sage-700 border-sage-200'}">${f}</button>`).join('');
+      const items = allUpcoming.filter(ev => {
+        if (agendaFilter === 'Hari Raya') return ev.type === 'hari_raya' || ev.type === 'haram';
+        if (agendaFilter === 'Ramadhan') return ev.type === 'wajib' || ev.hLabel.includes('Ramadhan');
+        if (agendaFilter === 'Puasa Sunnah') return ev.type === 'sunnah';
+        return true;
+      });
+      document.getElementById('agenda-list').innerHTML = items.map(ev => `
+        <div class="rounded-xl border p-3 flex items-center justify-between gap-2 ${typeStyle(ev.type)}">
+          <div class="min-w-0"><div class="text-sm font-bold truncate">${ev.emoji} ${ev.title}</div><div class="text-[11px] opacity-80">${ev.gLabel} • ${ev.hLabel}</div><div class="text-[11px] opacity-75">${ev.desc}</div></div>
+          <span class="px-2.5 py-1 rounded-full bg-white text-[11px] font-bold shrink-0">${ev.days === 0 ? 'Hari ini' : ev.days + ' hr lagi'}</span>
+        </div>`).join('');
+    }
+
+    function loadSettings() {
+      document.getElementById('setting-calorie-target').value = state.targetCalories;
+      document.getElementById('setting-sahur-time').value = state.sahurTime;
+      document.getElementById('setting-buka-time').value = state.bukaTime;
+    }
+    function setCalPreset(v) { document.getElementById('setting-calorie-target').value = v; saveCalorieTarget(); }
+    function saveCalorieTarget() {
+      const v = parseInt(document.getElementById('setting-calorie-target').value, 10);
+      if (isNaN(v) || v < 800 || v > 6000) return toast('Target harus 800 – 6000 kkal', true);
+      state.targetCalories = v; save(); renderDashboard(); toast(`Target kalori disimpan: ${v} kkal`);
+    }
+    function saveScheduleTimes() {
+      state.sahurTime = document.getElementById('setting-sahur-time').value || '04:00';
+      state.bukaTime = document.getElementById('setting-buka-time').value || '18:00';
+      save(); renderDashboard(); toast('Jadwal sahur & berbuka diperbarui!');
+    }
+    function executeClearToday() {
+      const k = todayKey(); state.logs[k] = []; state.water[k] = 0; state.exChecks[k] = {}; state.customEx[k] = [];
+      save(); closeModal('confirm-modal'); renderDashboard(); renderExercise(); toast('Catatan hari ini dikosongkan', true);
+    }
+
+    function renderAll() { renderHeader(); populateSlots(); renderDashboard(); renderFoodDatabase(); renderExercise(); renderCalendar(); renderWeekly(); renderAgenda(); loadSettings(); renderScanHistory(); }
+    window.addEventListener('DOMContentLoaded', () => { renderAll(); switchTab('beranda'); setInterval(updateCountdown, 1000); });
+  </script>
+</body>
+</html>
