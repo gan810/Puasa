@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="sage_50">#FFF4F7F5</color>
+    <color name="emerald_600">#FF059669</color>
+    <color name="emerald_800">#FF065F46</color>
+    <color name="amber_500">#FFF59E0B</color>
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
+</resources>

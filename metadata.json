@@ -1,0 +1,6 @@
+{
+  "name": "SehatSunnah",
+  "description": "Aplikasi pendamping diet, jadwal puasa Senin-Kamis, olahraga ringan, hidrasi, dan scan gizi makanan berbasis AI.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

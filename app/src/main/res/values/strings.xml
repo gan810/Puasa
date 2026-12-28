@@ -1,0 +1,70 @@
+<resources>
+    <string name="app_name">SehatSunnah</string>
+
+    <!-- Navigation -->
+    <string name="nav_beranda">Beranda</string>
+    <string name="nav_makanan">Makanan</string>
+    <string name="nav_scan">Scan</string>
+    <string name="nav_olahraga">Olahraga</string>
+    <string name="nav_jadwal">Jadwal</string>
+
+    <!-- Header & Mode -->
+    <string name="mode_fasting">Puasa</string>
+    <string name="mode_normal">Hari Biasa</string>
+    <string name="mode_simulation">Simulasi</string>
+    <string name="cd_toggle_mode">Ganti mode puasa atau hari biasa</string>
+
+    <!-- Dashboard -->
+    <string name="summary_calories_title">Ringkasan Kalori Harian</string>
+    <string name="edit_target">Ubah Target</string>
+    <string name="remaining_calories">Sisa Kalori</string>
+    <string name="cal_in">Masuk</string>
+    <string name="cal_burned">Terbakar</string>
+    <string name="cal_net">Bersih (Net)</string>
+    <string name="hydration_title">Hidrasi Air Putih</string>
+    <string name="reset_water">Reset</string>
+    <string name="today_meal_log">Catatan Makan Hari Ini</string>
+    <string name="btn_scan_photo">Scan Foto</string>
+    <string name="btn_add_food">Tambah Makanan</string>
+    <string name="today_exercise_summary">Ringkasan Olahraga Hari Ini</string>
+    <string name="manage_exercise">Kelola Olahraga →</string>
+
+    <!-- Food Catalog -->
+    <string name="food_catalog_title">Daftar Makanan Indonesia</string>
+    <string name="food_search_hint">Cari makanan (contoh: nasi merah, ayam, kurma)...</string>
+    <string name="add_to_slot_label">Masukkan ke:</string>
+    <string name="btn_custom_food">+ Kustom</string>
+
+    <!-- Scan -->
+    <string name="scan_title">Scan &amp; Analisis Gizi Makanan</string>
+    <string name="scan_subtitle">Ambil foto makanan atau unggah dari galeri untuk melihat estimasi kalori, protein, karbohidrat, lemak, serat, dan saran diet.</string>
+    <string name="scan_firebase_notice">Mode Sampel Lokal — Analisis AI Gemini memerlukan Firebase AI Logic. Saat ini hasil scan menggunakan contoh analisis lokal yang diberi label sampel.</string>
+    <string name="scan_btn_camera">Ambil Foto</string>
+    <string name="scan_btn_gallery">Pilih dari Galeri</string>
+    <string name="scan_btn_analyze">Analisis Gizi Sekarang</string>
+    <string name="scan_add_to_log">Tambahkan ke Catatan Harian</string>
+    <string name="scan_history_title">Riwayat Scan Makanan</string>
+    <string name="scan_clear_history">Hapus Riwayat</string>
+
+    <!-- Exercise -->
+    <string name="exercise_custom_btn">Olahraga Kustom</string>
+    <string name="exercise_list_heading">Checklist Aktivitas Hari Ini</string>
+
+    <!-- Schedule & Settings -->
+    <string name="weekly_calendar_title">Kalender Mingguan Puasa</string>
+    <string name="weekly_calendar_desc">Senin &amp; Kamis ditandai sebagai hari puasa sunnah. Centang progresmu setiap hari!</string>
+    <string name="calorie_target_title">Target Kalori Harian</string>
+    <string name="calorie_target_desc">Sesuaikan dengan kebutuhan dietmu</string>
+    <string name="schedule_times_title">Jadwal Sahur &amp; Berbuka</string>
+    <string name="schedule_times_desc">Digunakan untuk hitung mundur di Beranda</string>
+    <string name="local_data_title">Kelola Data Lokal</string>
+    <string name="local_data_desc">Semua data tersimpan otomatis di perangkat Anda.</string>
+    <string name="btn_clear_today">Hapus Log Hari Ini</string>
+
+    <!-- Confirm Dialog -->
+    <string name="confirm_clear_title">Hapus Semua Catatan Hari Ini?</string>
+    <string name="confirm_clear_desc">Tindakan ini akan mengosongkan log makan, hitungan air, dan olahraga hari ini.</string>
+    <string name="btn_cancel">Batal</string>
+    <string name="btn_confirm_delete">Ya, Hapus</string>
+    <string name="btn_save">Simpan</string>
+</resources>
